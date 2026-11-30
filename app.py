@@ -61,16 +61,28 @@ with st.sidebar:
     st.markdown("---")
     st.caption("Reading rule: simulated attribution is evidence of visibility, not proof of additional sales.")
 
-st.subheader("At a glance")
-for row in (KPIS[:3], KPIS[3:]):
-    cols=st.columns(3)
-    for col,(key,title,unit,direction,desc) in zip(cols,row):
-        b,a=means.loc[key,2025],means.loc[key,2026]
-        amount,rel=change(b,a,unit)
-        with col:
-            st.metric(title,fmt(a,unit))
-            st.caption(f"2025: {fmt(b,unit)} · {amount}")
+st.subheader("At a Glance — Monthly KPI Averages")
+st.caption("2026 monthly averages compared with 2025 monthly averages.")
 
+summary_labels = {
+    "Sales Revenue": "Avg. Monthly Sales Revenue",
+    "Total Orders": "Avg. Monthly Orders",
+    "Attributed %": "Avg. Monthly Attribution Rate",
+    "Unattributed %": "Avg. Monthly Unattributed Rate",
+    "Monthly ROAS": "Avg. Monthly Budget-Based ROAS",
+    "Known Source %": "Avg. Monthly Known-Source Coverage",
+}
+
+for row in (KPIS[:3], KPIS[3:]):
+    cols = st.columns(3)
+
+    for col, (key, title, unit, direction, desc) in zip(cols, row):
+        b, a = means.loc[key, 2025], means.loc[key, 2026]
+        amount, rel = change(b, a, unit)
+
+        with col:
+            st.metric(summary_labels[key], fmt(a, unit))
+            st.caption(f"2025: {fmt(b, unit)} · {amount}")
 st.caption("Sales and order changes reflect natural simulation variation, not a proven effect of the solution.")
 
 def takeaway(key):
