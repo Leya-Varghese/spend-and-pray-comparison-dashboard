@@ -50,7 +50,7 @@ means=monthly.groupby("Year")[[k[0] for k in KPIS]].mean().T
 annual=annual_values(monthly)
 
 st.markdown('''<div class="hero"><div class="kicker">TEAM 8 • MARKETING ATTRIBUTION • 2025–2026</div><h1>Spend &amp; Pray</h1><p>Comparison dashboard · 2025 baseline vs. 2026 simulated future state</p><div class="gold-line">From marketing guesswork to measurable evidence.</div></div><div class="period-strip"><div>2025 · Original problem</div><div>2026 · Simulated improvements</div></div>''',unsafe_allow_html=True)
-st.caption("Monthly averages · Synthetic research data, not actual business outcomes.")
+st.caption("Annual KPI summary and monthly comparison charts · Synthetic research data, not actual business outcomes.")
 
 with st.sidebar:
     st.markdown('''<div class="sidebar-brand">Spend &amp; Pray</div><div class="sidebar-subtitle">Comparison dashboard · Team 8<br>2025 – 2026</div>''',unsafe_allow_html=True)
@@ -61,28 +61,25 @@ with st.sidebar:
     st.markdown("---")
     st.caption("Reading rule: simulated attribution is evidence of visibility, not proof of additional sales.")
 
-st.subheader("At a Glance — Monthly KPI Averages")
-st.caption("2026 monthly averages compared with 2025 monthly averages.")
-
+st.subheader("At a Glance — Annual KPIs")
+st.caption("2026 full-year results compared with 2025. Rates use annual totals, not averages of monthly percentages.")
 summary_labels = {
-    "Sales Revenue": "Avg. Monthly Sales Revenue",
-    "Total Orders": "Avg. Monthly Orders",
-    "Attributed %": "Avg. Monthly Attribution Rate",
-    "Unattributed %": "Avg. Monthly Unattributed Rate",
-    "Monthly ROAS": "Avg. Monthly Budget-Based ROAS",
-    "Known Source %": "Avg. Monthly Known-Source Coverage",
+    "Sales Revenue": "Annual Sales Revenue",
+    "Total Orders": "Annual Total Orders",
+    "Attributed %": "Annual Attribution Rate",
+    "Unattributed %": "Annual Unattributed Rate",
+    "Monthly ROAS": "Annual Budget-Based ROAS",
+    "Known Source %": "Annual Known-Source Coverage",
 }
-
 for row in (KPIS[:3], KPIS[3:]):
-    cols = st.columns(3)
-
-    for col, (key, title, unit, direction, desc) in zip(cols, row):
-        b, a = means.loc[key, 2025], means.loc[key, 2026]
-        amount, rel = change(b, a, unit)
-
+    cols=st.columns(3)
+    for col,(key,title,unit,direction,desc) in zip(cols,row):
+        b,a=annual.loc[key,2025],annual.loc[key,2026]
+        amount,rel=change(b,a,unit)
         with col:
-            st.metric(summary_labels[key], fmt(a, unit))
-            st.caption(f"2025: {fmt(b, unit)} · {amount}")
+            st.metric(summary_labels[key],fmt(a,unit))
+            st.caption(f"2025: {fmt(b,unit)} · {amount}")
+
 st.caption("Sales and order changes reflect natural simulation variation, not a proven effect of the solution.")
 
 def takeaway(key):
@@ -97,7 +94,7 @@ def takeaway(key):
         "Known Source %": f"Verified campaign evidence plus classifiable survey responses identify the source of about half of orders ({fmt(a,'%')}); overlap is counted once.",
     }[key]
 
-st.subheader("Before & after")
+st.subheader("Before & after — Monthly KPI Comparison")
 for key,title,unit,direction,desc in KPIS:
     if selection not in ("All six KPIs",title): continue
     b,a=means.loc[key,2025],means.loc[key,2026]
